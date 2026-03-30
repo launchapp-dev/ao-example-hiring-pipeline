@@ -1,0 +1,73 @@
+# Sample Role Brief — Senior Backend Engineer
+# This file kicks off the hiring pipeline. Replace with your actual role details.
+# The job-architect agent reads this to write the full job description.
+
+role_id: senior-backend-engineer
+title: "Senior Backend Engineer"
+department: "Engineering"
+team: "Platform"
+reporting_to: "Engineering Manager, Platform"
+hiring_manager: "Alex Chen"
+location: "San Francisco, CA (Hybrid — 3 days in office)"
+employment_type: full-time
+
+# Target start date (helps calibrate urgency)
+target_start_date: "2026-06-01"
+
+# Why we're hiring
+context: >
+  The Platform team is expanding to support our growing enterprise customer base.
+  We've doubled in size over the past 18 months and our backend infrastructure needs
+  to scale accordingly. This hire will own key services in our data ingestion layer
+  and work closely with our ML and product teams.
+
+# What this person will own
+responsibilities_brief:
+  - Design and build high-throughput data ingestion APIs (currently handling 50M events/day, target 500M)
+  - Own reliability and performance of 3 core platform services
+  - Mentor 2 junior engineers on the team
+  - Lead technical design for Q3 roadmap projects
+  - Collaborate with ML team on feature pipeline architecture
+  - Participate in on-call rotation (roughly 1 week every 6 weeks)
+
+# What we need (must-haves)
+required_qualifications:
+  - 5+ years of backend engineering experience
+  - Strong expertise in Go or Python (we use both)
+  - Demonstrated experience building distributed systems at scale
+  - Experience with PostgreSQL and at least one message queue (Kafka, RabbitMQ, Pulsar)
+  - Track record of owning production services end-to-end (not just feature development)
+  - Comfortable with cloud infrastructure (AWS preferred)
+
+# What would make someone exceptional (nice-to-haves)
+preferred_qualifications:
+  - Experience with Apache Flink, Spark, or similar stream processing systems
+  - Familiarity with ML infrastructure or feature stores
+  - Prior experience at a company that scaled from startup to Series B+
+  - Open source contributions to relevant projects
+  - Experience with Kubernetes
+
+# Evaluation priorities (helps calibrate the rubric)
+evaluation_priorities:
+  - Technical depth in distributed systems is non-negotiable
+  - Communication matters — this person will interface with product and ML teams frequently
+  - We hire for trajectory as much as current state — evidence of growth is a positive signal
+  - Culture fit: we value low-ego collaboration and direct, honest communication
+
+# Compensation guidance
+compensation:
+  base_range: "$180,000 - $230,000"
+  equity: "0.10% - 0.25% (4-year vest, 1-year cliff)"
+  bonus: "10% target"
+  benefits: "Full medical/dental/vision, 401k with 4% match, $3,000/year learning budget"
+
+# Role preset for evaluation rubric weighting
+rubric_preset: engineering
+
+# Notes for job-architect
+notes: >
+  Emphasize the ownership culture — this isn't a "tickets in, code out" environment.
+  Engineers here own problems, not just tasks. Mention the on-call responsibility
+  upfront so candidates self-select appropriately. Avoid the phrase "rockstar" or "ninja".
+  The team is 60% engineers who came from non-traditional backgrounds — don't over-index
+  on prestige school or FAANG experience in the requirements.

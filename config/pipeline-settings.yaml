@@ -1,0 +1,87 @@
+# Hiring Pipeline Settings
+# Configure the pipeline behavior for your organization.
+
+pipeline_version: "1.0"
+
+# --- Screening Settings ---
+screening:
+  # Maximum number of candidates to advance to interviews
+  shortlist_size: 4
+
+  # Minimum weighted score (0-100) to be eligible for shortlist
+  minimum_score_threshold: 60
+
+  # Maximum number of JD rework attempts before escalating to manual review
+  max_jd_rework_attempts: 3
+
+  # Recommendation tiers mapped to score ranges
+  tiers:
+    strong-yes:
+      min_score: 80
+      max_score: 100
+    yes:
+      min_score: 65
+      max_score: 79
+    maybe:
+      min_score: 50
+      max_score: 64
+    no:
+      min_score: 0
+      max_score: 49
+
+# --- Interview Settings ---
+interview:
+  # Maximum number of interview rounds before forcing a decision
+  max_rounds: 3
+
+  # Approximate total time per interview (minutes)
+  time_per_interview_minutes: 60
+
+  # Minimum number of interviewers required before synthesizing feedback
+  min_interviewers_per_candidate: 2
+
+  # If only one scorecard exists, allow synthesis with a warning (true) or block (false)
+  allow_single_interviewer: false
+
+# --- Compensation Settings ---
+compensation:
+  # Default range used by hiring-advisor if not specified in role brief
+  default_range: "$80,000 - $120,000"
+
+  # Require compensation range to be included in hire recommendations
+  require_compensation_in_recommendation: true
+
+  # Flag for manual review if recommended comp is above this threshold
+  high_value_threshold: 200000
+
+# --- Report Settings ---
+reporting:
+  # Track these SLA benchmarks (days per stage)
+  sla_benchmarks:
+    time_to_screen_days: 2
+    time_to_shortlist_days: 3
+    time_to_interview_package_days: 1
+    time_to_feedback_synthesis_days: 2
+    time_to_recommendation_days: 1
+
+  # Include diversity metrics in final report (requires candidate self-identification data)
+  include_diversity_metrics: false
+
+  # Output report formats: markdown, json, both
+  report_format: markdown
+
+# --- Integrations (for real deployments) ---
+# Uncomment and configure to connect to real ATS systems
+#
+# ats:
+#   provider: greenhouse  # greenhouse | lever | workday
+#   api_key_env: GREENHOUSE_API_KEY
+#   job_board_id: 12345
+#
+# calendar:
+#   provider: google  # google | outlook
+#   calendar_id: "hiring@yourcompany.com"
+#
+# slack:
+#   webhook_env: SLACK_WEBHOOK_URL
+#   notify_channel: "#hiring-alerts"

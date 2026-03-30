@@ -1,0 +1,244 @@
+phases:
+  write-job-description:
+    mode: agent
+    agent: job-architect
+    directive: |
+      Write a job description for the open role.
+
+      1. Read roles/sample-role-brief.yaml to understand the position requirements
+      2. Read config/evaluation-rubric.yaml to understand the scoring dimensions
+      3. Read config/pipeline-settings.yaml for any formatting requirements
+      4. Draft a complete, professional job description and save it to
+         job-descriptions/<role-id>.md where role-id comes from the role brief
+      5. Structure the JD with: Overview, Responsibilities, Required Qualifications,
+         Nice-to-Have Qualifications, Compensation & Benefits, and About the Team
+      6. Make sure requirements are calibrated — not too narrow, not impossibly broad
+
+      After saving, output a brief summary of the key role requirements and any
+      potential calibration concerns for the reviewer.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  review-job-description:
+    mode: agent
+    agent: hiring-advisor
+    directive: |
+      Review the job description that was just written.
+
+      1. Read the job description from job-descriptions/ (the most recently modified file)
+      2. Read roles/sample-role-brief.yaml to understand what the team actually needs
+      3. Evaluate the JD on:
+         - Role clarity: are responsibilities concrete and measurable?
+         - Requirement calibration: are must-haves vs nice-to-haves clearly separated?
+         - Inclusive language: no gendered terms, no unnecessary credential requirements
+         - Alignment with role brief: does it match what the team asked for?
+      4. Produce your verdict as a JSON decision contract
+
+      Output your analysis first, then end with the JSON decision:
+      {
+        "verdict": "approve" | "rework",
+        "reasoning": "Specific explanation of your decision",
+        "feedback": "If rework: numbered list of specific changes needed. If approve: null"
+      }
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields: [verdict, reasoning]
+
+  screen-resumes:
+    mode: agent
+    agent: resume-screener
+    directive: |
+      Screen all resumes in the resumes/ directory against the open position.
+
+      1. Read the job description from job-descriptions/ (most recently modified file)
+      2. Read config/evaluation-rubric.yaml for scoring dimensions and weights
+      3. Score every .md file in resumes/ — do not skip any
+      4. For each candidate produce: dimension scores (0-10 each), total weighted score,
+         2-3 sentence summary of strengths and gaps, and recommendation tier
+         (strong-yes / yes / maybe / no)
+      5. Save the full ranked results to reports/screening-results.json
+      6. Print a summary table: rank, candidate name, score, recommendation tier
+
+      Ensure consistency — apply the same standard to every resume.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  shortlist-decision:
+    mode: agent
+    agent: hiring-advisor
+    directive: |
+      Review the screening results and decide whether to advance to interviews.
+
+      1. Read reports/screening-results.json for all candidate scores and recommendations
+      2. Read config/pipeline-settings.yaml for shortlist_size and minimum_score_threshold
+      3. Read the job description from job-descriptions/ for context
+      4. Evaluate the candidate pool:
+         - Are there enough strong candidates to warrant interviews?
+         - Do the top candidates genuinely meet the bar for this role?
+         - Does the screening criteria seem well-calibrated?
+
+      Produce your decision as a JSON decision contract:
+      {
+        "verdict": "advance" | "rework" | "fail",
+        "reasoning": "Explanation of your decision",
+        "shortlist": ["candidate-001", "candidate-003"],   // required if verdict == advance
+        "screening_feedback": "If rework: specific guidance on criteria adjustment. Else null"
+      }
+
+      advance = shortlist looks strong, proceed to interview question generation
+      rework   = re-screen with adjusted criteria (provide specific adjustment guidance)
+      fail     = no viable candidates, close the requisition
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields: [verdict, reasoning]
+
+  generate-questions:
+    mode: agent
+    agent: interview-designer
+    directive: |
+      Generate tailored interview packages for each shortlisted candidate.
+
+      1. Read reports/screening-results.json — find candidates where recommendation is strong-yes or yes
+         (or read the shortlist from the previous phase's decision if available)
+      2. Read config/pipeline-settings.yaml for interview_rounds and time_per_interview_minutes
+      3. For each shortlisted candidate:
+         a. Read their resume from resumes/<candidate-id>.md
+         b. Read the job description from job-descriptions/
+         c. Design a complete interview package tailored to their background and gaps
+         d. Save to interview-packages/<candidate-id>-questions.md
+         e. Save a blank scorecard template to interview-packages/<candidate-id>-scorecard.md
+      4. Print a summary listing each candidate and the number of questions generated
+
+      Make questions specific — generic behavioral questions that could apply to any job are not acceptable.
+      Each question should probe something relevant to this specific role and candidate profile.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  collect-feedback:
+    mode: manual
+    directive: |
+      HUMAN ACTION REQUIRED: Conduct the interviews and collect feedback.
+
+      The interview packages are ready in interview-packages/. Each shortlisted candidate has:
+      - <candidate-id>-questions.md  — Interview guide with questions and evaluation criteria
+      - <candidate-id>-scorecard.md  — Blank scorecard template to fill in
+
+      For each candidate you interview:
+      1. Use the questions guide during the interview
+      2. Fill in the scorecard template with scores and notes during/after the interview
+      3. Save completed scorecards to feedback/<candidate-id>-<interviewer-name>.md
+         (e.g., feedback/candidate-001-sarah.md, feedback/candidate-001-tom.md)
+
+      When ALL interviews are done and all scorecards are saved to feedback/, resume the pipeline.
+
+      NOTE: Multiple interviewers can submit scorecards for the same candidate.
+      The pipeline will aggregate all feedback automatically in the next phase.
+
+  synthesize-feedback:
+    mode: agent
+    agent: feedback-synthesizer
+    directive: |
+      Synthesize all interviewer feedback into structured candidate assessments.
+
+      1. Scan the feedback/ directory for all completed scorecards (*.md files)
+      2. Group scorecard files by candidate ID (prefix before the interviewer name)
+      3. Read config/evaluation-rubric.yaml for scoring dimensions
+      4. For each candidate with completed feedback:
+         a. Read all their scorecard files
+         b. Compute dimension averages, flag high-variance disagreements (> 3 points)
+         c. Surface representative evidence quotes from interviewer notes
+         d. Write synthesis report to recommendations/<candidate-id>-assessment.md
+      5. Aggregate all candidate summaries into reports/assessments-summary.json
+      6. Print a comparison table: candidate, average score, consensus rating, key strengths
+
+      Surface disagreements explicitly — don't hide conflicting signals behind averages.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  hiring-recommendation:
+    mode: agent
+    agent: hiring-advisor
+    directive: |
+      Review all candidate assessments and produce a final hiring recommendation.
+
+      1. Read all synthesis reports from recommendations/*-assessment.md
+      2. Read reports/assessments-summary.json for the comparison overview
+      3. Read config/pipeline-settings.yaml for compensation_range and hiring_authority
+      4. Read the job description from job-descriptions/ for context
+      5. Use sequential-thinking to reason through the tradeoffs between candidates
+      6. Consider: Who best fits the role requirements? Who has the highest ceiling?
+         Are there any red flags that weren't fully weighted? What's the opportunity cost of waiting?
+
+      Produce your recommendation as a JSON decision contract:
+      {
+        "verdict": "hire" | "pass" | "next-round",
+        "candidate": "candidate-001",   // required if verdict != pass
+        "reasoning": "Detailed explanation of your decision with evidence citations",
+        "compensation_range": "$X-$Y",  // required if verdict == hire
+        "next_round_scope": "What to probe and why",  // required if verdict == next-round
+        "runner_up": "candidate-002"    // optional — name runner-up if applicable
+      }
+
+      hire       = extend an offer to this candidate
+      pass       = no suitable candidate, close the search
+      next-round = need one more interview round before deciding
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reasoning]
+
+  approval-gate:
+    mode: manual
+    directive: |
+      HUMAN ACTION REQUIRED: Final hiring decision requires your approval.
+
+      The hiring advisor has recommended extending an offer. Please review:
+
+      - Candidate assessment: recommendations/<candidate-id>-assessment.md
+      - Hiring recommendation memo: check the latest file in recommendations/
+      - Screening results: reports/screening-results.json
+
+      To APPROVE: Review the recommendation and confirm you want to extend an offer.
+        Then resume the pipeline — the report phase will document the hire decision.
+
+      To REJECT: If you don't agree with the recommendation, add a note in
+        recommendations/hiring-manager-override.md explaining your decision,
+        then resume the pipeline with verdict "pass" so it generates the final report.
+
+      Your sign-off is required before any offer is extended.
+
+  generate-report:
+    mode: agent
+    agent: pipeline-reporter
+    directive: |
+      Generate the final pipeline analytics report.
+
+      1. Read reports/screening-results.json for funnel metrics (if it exists)
+      2. Read reports/assessments-summary.json for interview outcome data (if it exists)
+      3. Read any files in recommendations/ for hiring recommendation context
+      4. Read config/pipeline-settings.yaml for SLA benchmarks and targets
+      5. Read the job description from job-descriptions/ for role context
+      6. Compile reports/pipeline-report.md with:
+         - Executive summary (what happened and the outcome)
+         - Candidate funnel table: total → screened → shortlisted → interviewed → assessed
+         - Screening score distribution
+         - Final pipeline outcome (hired / passed / in-progress)
+         - Files generated list
+         - Key learnings and recommendations
+      7. Also run the helper script for additional metrics:
+         bash scripts/generate-report.sh
+      8. Print the report path and a summary of key metrics
+
+      The report should be executive-ready — professional, data-rich, concise.
+    capabilities:
+      mutates_state: true
+      writes_files: true

@@ -1,0 +1,6 @@
+schedules:
+  - id: daily-screen
+    cron: "0 8 * * 1-5"
+    workflow_ref: daily-screening
+    enabled: true
+    description: "Daily resume screening at 8 AM on weekdays — scores incoming resumes against open positions and produces a ranked shortlist"

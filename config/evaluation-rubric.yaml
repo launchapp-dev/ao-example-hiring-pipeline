@@ -1,0 +1,112 @@
+# Candidate Evaluation Rubric
+# Defines scoring dimensions and weights for resume screening and interview assessment.
+# Scores are 0-10 per dimension. Final score = sum(score * weight) / sum(weights)
+#
+# Adjust weights per role type by uncommenting the relevant preset below,
+# or define custom weights in roles/<role-id>-rubric-overrides.yaml.
+
+rubric_version: "1.0"
+
+dimensions:
+  - id: technical_skills
+    label: "Technical Skills & Domain Knowledge"
+    description: >
+      Depth of expertise in the specific technical skills required for the role.
+      Includes proficiency with required tools, languages, frameworks, or domain concepts.
+    weight: 30
+    scoring_guide:
+      10: Exceptional — exceeds requirements, deep expertise, visible external contributions
+      8-9: Strong — clearly meets all technical requirements, solid evidence of mastery
+      6-7: Meets bar — adequate technical depth, minor gaps in some areas
+      4-5: Partial — covers some requirements, notable gaps in key areas
+      1-3: Weak — significant gaps, would require extensive ramp-up
+      0: Does not meet minimum technical requirements
+
+  - id: relevant_experience
+    label: "Relevant Work Experience"
+    description: >
+      How well prior work history maps to the role. Considers scope, impact, recency,
+      and relevance of past responsibilities and achievements.
+    weight: 25
+    scoring_guide:
+      10: Exceptional — highly analogous roles, proven impact at scale
+      8-9: Strong — closely related experience, clear evidence of progression
+      6-7: Good — relevant experience with some differences in scope or domain
+      4-5: Partial — somewhat related experience, significant transfer required
+      1-3: Limited — mostly unrelated roles or very junior experience
+      0: No relevant experience
+
+  - id: problem_solving
+    label: "Problem-Solving & Analytical Ability"
+    description: >
+      Evidence of structured thinking, ability to decompose complex problems,
+      and track record of creative or rigorous solutions. Assessed from resume
+      accomplishments and interview responses.
+    weight: 20
+    scoring_guide:
+      10: Exceptional — innovative solutions, clear analytical rigor, high-impact outcomes
+      8-9: Strong — demonstrates structured thinking, good problem decomposition
+      6-7: Adequate — solves standard problems, less evidence of novel approaches
+      4-5: Developing — some analytical capability, needs coaching on complexity
+      1-3: Limited — struggles with ambiguity, surface-level problem framing
+      0: No evidence of analytical capability
+
+  - id: communication
+    label: "Communication & Collaboration"
+    description: >
+      Clarity of written and verbal communication. Ability to work cross-functionally,
+      explain complex ideas to varied audiences, and navigate conflict constructively.
+    weight: 15
+    scoring_guide:
+      10: Exceptional — outstanding communicator, clear writing, strong interpersonal record
+      8-9: Strong — communicates clearly and effectively across levels
+      6-7: Adequate — reasonable communication skills, occasional ambiguity
+      4-5: Developing — communication requires effort to follow, collaboration gaps
+      1-3: Weak — significant communication challenges noted
+      0: Communication is a serious barrier to success in this role
+
+  - id: growth_trajectory
+    label: "Growth Trajectory & Learning Agility"
+    description: >
+      Evidence of progression over time — increasing responsibility, skill development,
+      and willingness to take on new challenges. Signals future potential.
+    weight: 10
+    scoring_guide:
+      10: Exceptional — rapid advancement, continuous skill acquisition, stretch roles
+      8-9: Strong — clear upward trajectory, proactive about growth
+      6-7: Solid — steady progression, some evidence of stretch
+      4-5: Flat — limited growth signals, staying in comfort zone
+      1-3: Declining or stagnant — regression or long periods with no advancement
+      0: No evidence of growth or trajectory
+
+# Role-type presets (uncomment to use as overrides in pipeline-settings.yaml)
+# These adjust weights for different role archetypes:
+
+presets:
+  engineering:
+    technical_skills: 35
+    relevant_experience: 25
+    problem_solving: 25
+    communication: 10
+    growth_trajectory: 5
+
+  product_management:
+    technical_skills: 15
+    relevant_experience: 30
+    problem_solving: 25
+    communication: 20
+    growth_trajectory: 10
+
+  sales:
+    technical_skills: 10
+    relevant_experience: 30
+    problem_solving: 15
+    communication: 35
+    growth_trajectory: 10
+
+  operations:
+    technical_skills: 20
+    relevant_experience: 30
+    problem_solving: 20
+    communication: 20
+    growth_trajectory: 10

@@ -1,0 +1,72 @@
+default_workflow_ref: full-hiring
+
+workflows:
+  # Full end-to-end hiring pipeline
+  - id: full-hiring
+    name: "Full Hiring Pipeline"
+    description: "Complete end-to-end pipeline: JD writing → review → resume screening → shortlist → interview design → human interviews → feedback synthesis → hiring recommendation → approval → report"
+    phases:
+      - write-job-description
+      - review-job-description:
+          on_verdict:
+            rework:
+              target: write-job-description
+          max_rework_attempts: 3
+      - screen-resumes
+      - shortlist-decision:
+          on_verdict:
+            rework:
+              target: screen-resumes
+            fail:
+              target: generate-report
+      - generate-questions
+      - collect-feedback
+      - synthesize-feedback
+      - hiring-recommendation:
+          on_verdict:
+            next-round:
+              target: generate-questions
+            pass:
+              target: generate-report
+      - approval-gate
+      - generate-report
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  # Daily resume screening — runs on a schedule
+  - id: daily-screening
+    name: "Daily Resume Screening"
+    description: "Scheduled pipeline for daily intake screening — scores new resumes and produces a shortlist recommendation without starting the full interview cycle"
+    phases:
+      - screen-resumes
+      - shortlist-decision:
+          on_verdict:
+            rework:
+              target: screen-resumes
+            fail:
+              target: generate-report
+            advance:
+              target: generate-report
+      - generate-report
+
+  # Interview cycle only — for running additional rounds
+  - id: interview-cycle
+    name: "Interview Cycle"
+    description: "Subset pipeline for running a focused interview round. Use when the hiring advisor calls for a next-round verdict or when you need to run a fresh round for a new shortlist."
+    phases:
+      - generate-questions
+      - collect-feedback
+      - synthesize-feedback
+      - hiring-recommendation:
+          on_verdict:
+            next-round:
+              target: generate-questions
+            pass:
+              target: generate-report
+      - approval-gate
+      - generate-report
